@@ -1,0 +1,11 @@
+spring:
+  aplication:
+    name: poc-grading
+  datasource:
+    url: jdbc:postgresql://localhost:5432/grading
+    username: grading
+    password: grading
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
