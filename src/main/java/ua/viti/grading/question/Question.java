@@ -3,6 +3,9 @@ package ua.viti.grading.question;
 import jakarta.persistence.*;
 import ua.viti.grading.lesson.Lesson;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "questions")
 public class Question {
@@ -27,8 +30,9 @@ public class Question {
     @Column(name = "correct_text")
     private String correctText;
 
-//    @Column(nullable = false)
-//    private List<AnswerOption> option;
+    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
+    private List<AnswerOption> options = new ArrayList<>();
 
     protected Question (){}
 
@@ -40,6 +44,9 @@ public class Question {
         this.correctText = correctText;
     }
 
+    public void addOption(String text, boolean correct) {
+        options.add(new AnswerOption(this, text, correct));
+    }
 
     public void setText(String text) {
         this.text = text;
@@ -79,5 +86,9 @@ public class Question {
 
     public String getCorrectText() {
         return correctText;
+    }
+
+    public List<AnswerOption> getOptions() {
+        return options;
     }
 }
