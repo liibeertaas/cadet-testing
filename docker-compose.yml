@@ -2,6 +2,7 @@ services:
   postgres:
     image: postgres:17
     container_name: grading-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: grading
       POSTGRES_USER: grading

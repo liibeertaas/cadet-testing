@@ -1,5 +1,5 @@
 spring:
-  aplication:
+  application:
     name: poc-grading
   datasource:
     url: jdbc:postgresql://localhost:5432/grading
