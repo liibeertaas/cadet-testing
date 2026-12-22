@@ -11,8 +11,8 @@ import ua.viti.grading.answer.dto.CreateAnswerRequest;
 import ua.viti.grading.question.dto.CreateQuestionRequest;
 import ua.viti.grading.question.dto.QuestionResponse;
 import ua.viti.grading.question.dto.UpdateQuestionRequest;
-import ua.viti.grading.test.TestEntity;
-import ua.viti.grading.test.TestRepository;
+import ua.viti.grading.quiz.TestEntity;
+import ua.viti.grading.quiz.TestRepository;
 
 import java.util.ArrayList;
 import java.util.List;

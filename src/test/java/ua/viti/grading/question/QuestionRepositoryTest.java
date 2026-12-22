@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 import ua.viti.grading.answer.Answer;
-import ua.viti.grading.test.TestEntity;
-import ua.viti.grading.test.TestRepository;
+import ua.viti.grading.quiz.TestEntity;
+import ua.viti.grading.quiz.TestRepository;
 
 @SpringBootTest
 @Transactional

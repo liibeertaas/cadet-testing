@@ -1,4 +1,4 @@
-package ua.viti.grading.test;
+package ua.viti.grading.quiz;
 
 import jakarta.persistence.*;
 import ua.viti.grading.question.Question;

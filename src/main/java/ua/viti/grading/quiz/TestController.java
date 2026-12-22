@@ -1,11 +1,11 @@
-package ua.viti.grading.test;
+package ua.viti.grading.quiz;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import ua.viti.grading.test.dto.CreateTestRequest;
-import ua.viti.grading.test.dto.TestResponse;
-import ua.viti.grading.test.dto.UpdateTestRequest;
+import ua.viti.grading.quiz.dto.CreateTestRequest;
+import ua.viti.grading.quiz.dto.TestResponse;
+import ua.viti.grading.quiz.dto.UpdateTestRequest;
 
 @RestController
 @RequestMapping("/lessons/{lessonId}/tests")

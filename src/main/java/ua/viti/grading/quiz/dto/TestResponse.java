@@ -1,7 +1,7 @@
-package ua.viti.grading.test.dto;
+package ua.viti.grading.quiz.dto;
 
 import ua.viti.grading.question.dto.QuestionResponse;
-import ua.viti.grading.test.TestEntity;
+import ua.viti.grading.quiz.TestEntity;
 
 import java.time.LocalDateTime;
 import java.util.List;

@@ -2,7 +2,7 @@ package ua.viti.grading.question;
 
 import jakarta.persistence.*;
 import ua.viti.grading.answer.Answer;
-import ua.viti.grading.test.TestEntity;
+import ua.viti.grading.quiz.TestEntity;
 
 import java.util.LinkedHashSet;
 import java.util.Set;

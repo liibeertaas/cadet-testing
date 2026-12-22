@@ -1,4 +1,4 @@
-package ua.viti.grading.test;
+package ua.viti.grading.quiz;
 
 import static ua.viti.grading.common.ApiErrors.badRequest;
 import static ua.viti.grading.common.ApiErrors.conflict;
@@ -13,9 +13,9 @@ import ua.viti.grading.lesson.LessonRepository;
 import ua.viti.grading.question.Question;
 import ua.viti.grading.question.QuestionService;
 import ua.viti.grading.question.dto.CreateQuestionRequest;
-import ua.viti.grading.test.dto.CreateTestRequest;
-import ua.viti.grading.test.dto.TestResponse;
-import ua.viti.grading.test.dto.UpdateTestRequest;
+import ua.viti.grading.quiz.dto.CreateTestRequest;
+import ua.viti.grading.quiz.dto.TestResponse;
+import ua.viti.grading.quiz.dto.UpdateTestRequest;
 
 import java.util.ArrayList;
 import java.util.List;

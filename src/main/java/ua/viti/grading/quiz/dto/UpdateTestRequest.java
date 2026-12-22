@@ -1,4 +1,4 @@
-package ua.viti.grading.test.dto;
+package ua.viti.grading.quiz.dto;
 
 import jakarta.validation.constraints.Positive;
 
