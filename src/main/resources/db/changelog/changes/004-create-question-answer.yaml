@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-question-answer
+      author: vlasenko
+      changes:
+        - createTable:
+            tableName: question_answer
+            columns:
+              - column:
+                  name: question_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_qa_question
+                    references: questions(id)
+                    deleteCascade: true
+              - column:
+                  name: answer_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_qa_answer
+                    references: answers(id)
+                    deleteCascade: true
+        - addPrimaryKey:
+            tableName: question_answer
+            columnNames: question_id, answer_id
+            constraintName: pk_question_answer

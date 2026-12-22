@@ -3,45 +3,48 @@ package ua.viti.grading.question;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import jakarta.persistence.EntityManager;
-import java.time.LocalDate;
-import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
-import ua.viti.grading.lesson.Lesson;
-import ua.viti.grading.lesson.LessonRepository;
+import ua.viti.grading.answer.Answer;
+import ua.viti.grading.test.TestEntity;
+import ua.viti.grading.test.TestRepository;
 
 @SpringBootTest
 @Transactional
 class QuestionRepositoryTest {
 
     @Autowired
-    LessonRepository lessons;
+    TestRepository tests;
     @Autowired
     QuestionRepository questions;
     @Autowired
     EntityManager entityManager;
 
     @Test
-    void savesAndReadsQuestionWithOptions() {
-        // 1. Готуємо дані
-        Lesson lesson = lessons.save(new Lesson("Тестове заняття", LocalDate.of(2026, 12, 16)));
-        Question question = new Question(lesson, "2 + 2 = ?", QuestionType.SINGLE, 3, null);
-        question.addOption("3", false);
-        question.addOption("4", true);
+    void savesTestWithQuestionsAndAnswersThroughJoinTable() {
+        // 1. Готуємо тест з одним питанням і двома відповідями
+        TestEntity test = new TestEntity(1L, 42L, "Тестовий тест", 5);
+        Question question = new Question(test, QuestionType.SINGLE, "2 + 2 = ?");
+        question.addAnswer(new Answer("3", false));
+        question.addAnswer(new Answer("4", true));
+        test.addQuestion(question);
 
         // 2. Зберігаємо і забуваємо, щоб читати саме з БД
-        questions.saveAndFlush(question);
+        tests.saveAndFlush(test);
         entityManager.clear();
 
-        // 3. Читаємо назад і перевіряємо
-        List<Question> found = questions.findByLessonIdOrderById(lesson.getId());
+        // 3. Читаємо через ланцюжок lesson → test → question
+        Question found = questions
+                .findByIdAndTestIdAndTestLessonId(question.getId(), test.getId(), 1L)
+                .orElseThrow();
 
-        assertThat(found).hasSize(1);
-        assertThat(found.get(0).getPoints()).isEqualTo(3);
-        assertThat(found.get(0).getOptions())
-                .extracting(AnswerOption::getText)
+        assertThat(found.getQuestionType()).isEqualTo(QuestionType.SINGLE);
+        assertThat(found.getAnswers())
+                .extracting(Answer::getTextAnswer)
                 .containsExactly("3", "4");
+        assertThat(questions.findByIdAndTestIdAndTestLessonId(question.getId(), test.getId(), 2L))
+                .isEmpty();
     }
 }

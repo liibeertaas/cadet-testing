@@ -1,22 +1,14 @@
 package ua.viti.grading.question;
 
 import jakarta.validation.Valid;
-import java.util.List;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import ua.viti.grading.question.dto.CreateQuestionRequest;
 import ua.viti.grading.question.dto.QuestionResponse;
 import ua.viti.grading.question.dto.UpdateQuestionRequest;
 
 @RestController
-@RequestMapping("/lessons/{lessonId}/questions")
+@RequestMapping("/lessons/{lessonId}/tests/{testId}/questions")
 public class QuestionController {
 
     private final QuestionService service;
@@ -25,22 +17,27 @@ public class QuestionController {
         this.service = service;
     }
 
-    @GetMapping
-    public List<QuestionResponse> getQuestions(@PathVariable Long lessonId) {
-        return service.getQuestions(lessonId);
-    }
-
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public QuestionResponse createQuestion(@PathVariable Long lessonId,
+                                           @PathVariable Long testId,
                                            @Valid @RequestBody CreateQuestionRequest request) {
-        return service.createQuestion(lessonId, request);
+        return service.createQuestion(lessonId, testId, request);
     }
 
     @PatchMapping("/{questionId}")
-    public QuestionResponse updateQuestion(@PathVariable Long lessonId,
-                                           @PathVariable Long questionId,
-                                           @Valid @RequestBody UpdateQuestionRequest request) {
-        return service.updateQuestion(lessonId, questionId, request);
+    public QuestionResponse patchQuestion(@PathVariable Long lessonId,
+                                          @PathVariable Long testId,
+                                          @PathVariable Long questionId,
+                                          @Valid @RequestBody UpdateQuestionRequest request) {
+        return service.patchQuestion(lessonId, testId, questionId, request);
+    }
+
+    @DeleteMapping("/{questionId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteQuestion(@PathVariable Long lessonId,
+                               @PathVariable Long testId,
+                               @PathVariable Long questionId) {
+        service.deleteQuestion(lessonId, testId, questionId);
     }
 }

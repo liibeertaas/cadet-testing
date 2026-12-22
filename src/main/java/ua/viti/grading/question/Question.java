@@ -1,11 +1,13 @@
 package ua.viti.grading.question;
 
 import jakarta.persistence.*;
-import ua.viti.grading.lesson.Lesson;
+import ua.viti.grading.answer.Answer;
+import ua.viti.grading.test.TestEntity;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
+/** Питання тесту (таблиця questions). */
 @Entity
 @Table(name = "questions")
 public class Question {
@@ -13,82 +15,54 @@ public class Question {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "lesson_id", nullable = false)
-    private Lesson lesson;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "test_id", nullable = false)
+    private TestEntity test;
 
-    @Column(nullable = false)
-    private String text;
-
+    // "type" у JPQL незручне слово, тому поле називається questionType
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private QuestionType type;
+    @Column(name = "type", nullable = false, length = 20)
+    private QuestionType questionType;
 
-    @Column(nullable = false)
-    private int points;
+    @Column(name = "text_question", nullable = false, columnDefinition = "TEXT")
+    private String textQuestion;
 
-    @Column(name = "correct_text")
-    private String correctText;
-
-    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
+    /**
+     * Зв'язок M:N через question_answer. Hibernate сам пише й видаляє рядки
+     * зв'язкової таблиці; самі answers видаляються явно в сервісі.
+     */
+    @ManyToMany(cascade = CascadeType.PERSIST)
+    @JoinTable(
+            name = "question_answer",
+            joinColumns = @JoinColumn(name = "question_id"),
+            inverseJoinColumns = @JoinColumn(name = "answer_id")
+    )
     @OrderBy("id")
-    private List<AnswerOption> options = new ArrayList<>();
+    private Set<Answer> answers = new LinkedHashSet<>();
 
-    protected Question (){}
-
-    public Question(Lesson lesson, String text, QuestionType type, int points, String correctText) {
-        this.lesson = lesson;
-        this.text = text;
-        this.type = type;
-        this.points = points;
-        this.correctText = correctText;
+    protected Question() {
     }
 
-    public void addOption(String text, boolean correct) {
-        options.add(new AnswerOption(this, text, correct));
+    public Question(TestEntity test, QuestionType questionType, String textQuestion) {
+        this.test = test;
+        this.questionType = questionType;
+        this.textQuestion = textQuestion;
     }
 
-    public void setText(String text) {
-        this.text = text;
+    public void addAnswer(Answer answer) {
+        answers.add(answer);
     }
 
-    public void setType(QuestionType type) {
-        this.type = type;
+    public void removeAnswer(Answer answer) {
+        answers.remove(answer);
     }
 
-    public void setCorrectText(String correctText) {
-        this.correctText = correctText;
-    }
+    public Long getId() { return id; }
+    public TestEntity getTest() { return test; }
+    public QuestionType getQuestionType() { return questionType; }
+    public String getTextQuestion() { return textQuestion; }
+    public Set<Answer> getAnswers() { return answers; }
 
-    public void setPoints(int points) {
-        this.points = points;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Lesson getLesson() {
-        return lesson;
-    }
-
-    public String getText() {
-        return text;
-    }
-
-    public QuestionType getType() {
-        return type;
-    }
-
-    public int getPoints() {
-        return points;
-    }
-
-    public String getCorrectText() {
-        return correctText;
-    }
-
-    public List<AnswerOption> getOptions() {
-        return options;
-    }
+    public void setQuestionType(QuestionType questionType) { this.questionType = questionType; }
+    public void setTextQuestion(String textQuestion) { this.textQuestion = textQuestion; }
 }

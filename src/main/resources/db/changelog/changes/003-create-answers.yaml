@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-answers
+      author: vlasenko
+      changes:
+        - createTable:
+            tableName: answers
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: text_answer, type: TEXT, constraints: { nullable: false } }
+              - column: { name: is_correct, type: BOOLEAN, defaultValueBoolean: false, constraints: { nullable: false } }

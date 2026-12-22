@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/000-create-lessons-stub.yaml
+  - include:
+      file: db/changelog/changes/001-create-tests.yaml
+  - include:
+      file: db/changelog/changes/002-create-questions.yaml
+  - include:
+      file: db/changelog/changes/003-create-answers.yaml
+  - include:
+      file: db/changelog/changes/004-create-question-answer.yaml
+  - include:
+      file: db/changelog/changes/005-create-test-result.yaml
+  - include:
+      file: db/changelog/changes/006-seed-demo-lessons.yaml

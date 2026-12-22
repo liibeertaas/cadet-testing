@@ -1,10 +1,10 @@
 package ua.viti.grading.question.dto;
 
-import jakarta.validation.constraints.Positive;
+import ua.viti.grading.question.QuestionType;
 
+/** PATCH питання: усі поля необов'язкові. Відповіді редагуються своїми ендпоінтами. */
 public record UpdateQuestionRequest(
-        String text,
-        @Positive Integer points,
-        String correctText
+        QuestionType type,
+        String textQuestion
 ) {
 }

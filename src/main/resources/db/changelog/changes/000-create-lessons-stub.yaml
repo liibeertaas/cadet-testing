@@ -1,0 +1,14 @@
+# Заглушка заняття. Справжні заняття живуть у Gradebook; тут тільки поля,
+# які потрібні тесту: тема (назва тесту за замовчуванням) і максимальна оцінка.
+# FK з tests.lesson_id немає навмисно, щоб таблицю можна було замінити.
+databaseChangeLog:
+  - changeSet:
+      id: 000-create-lessons-stub
+      author: vlasenko
+      changes:
+        - createTable:
+            tableName: lessons
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: topic, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: max_mark, type: INT, constraints: { nullable: false } }

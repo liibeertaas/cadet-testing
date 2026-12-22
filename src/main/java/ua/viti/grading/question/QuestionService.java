@@ -1,131 +1,99 @@
 package ua.viti.grading.question;
 
+import static ua.viti.grading.common.ApiErrors.badRequest;
+import static ua.viti.grading.common.ApiErrors.notFound;
+
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-
-import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-import ua.viti.grading.lesson.Lesson;
-import ua.viti.grading.lesson.LessonRepository;
+import ua.viti.grading.answer.Answer;
+import ua.viti.grading.answer.AnswerRepository;
+import ua.viti.grading.answer.dto.CreateAnswerRequest;
 import ua.viti.grading.question.dto.CreateQuestionRequest;
-import ua.viti.grading.question.dto.OptionRequest;
 import ua.viti.grading.question.dto.QuestionResponse;
 import ua.viti.grading.question.dto.UpdateQuestionRequest;
+import ua.viti.grading.test.TestEntity;
+import ua.viti.grading.test.TestRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class QuestionService {
-    private final LessonRepository lessons;
+    private final TestRepository tests;
     private final QuestionRepository questions;
+    private final AnswerRepository answers;
 
-    public QuestionService(LessonRepository lessons, QuestionRepository questions) {
-        this.lessons = lessons;
+    public QuestionService(TestRepository tests, QuestionRepository questions, AnswerRepository answers) {
+        this.tests = tests;
         this.questions = questions;
+        this.answers = answers;
     }
 
-    @Transactional(readOnly = true)
-    public List<QuestionResponse> getQuestions(Long lessonId) {
-        if (!lessons.existsById(lessonId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Заняття не знайдено");
-        }
-        List<QuestionResponse> result = new ArrayList<>();
-        for (Question question : questions.findByLessonIdOrderById(lessonId)) {
-            result.add(QuestionResponse.from(question));
-        }
-        return result;
+    /** Питання з перевіркою ланцюжка lesson → test → question. Інакше 404. */
+    public Question findQuestion(Long lessonId, Long testId, Long questionId) {
+        return questions.findByIdAndTestIdAndTestLessonId(questionId, testId, lessonId)
+                .orElseThrow(() -> notFound("Питання не знайдено"));
     }
 
+    /** Будує питання з відповідями й перевіряє правила типу. Нічого не зберігає. */
+    public Question newQuestion(TestEntity test, CreateQuestionRequest request) {
+        QuestionRules.validate(request.type(),
+                request.answers().stream().map(CreateAnswerRequest::correct).toList());
+
+        Question question = new Question(test, request.type(), request.textQuestion());
+        for (CreateAnswerRequest a : request.answers()) {
+            question.addAnswer(new Answer(a.textAnswer(), a.correct()));
+        }
+        return question;
+    }
+
+    /** Операція 6. INSERT у questions, answers, question_answer. */
     @Transactional
-    public QuestionResponse createQuestion(Long lessonId, CreateQuestionRequest request) {
-        Lesson lesson = lessons.findById(lessonId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Заняття не знайдено"));
+    public QuestionResponse createQuestion(Long lessonId, Long testId, CreateQuestionRequest request) {
+        TestEntity test = tests.findByIdAndLessonId(testId, lessonId)
+                .orElseThrow(() -> notFound("Тест не знайдено"));
 
-        validate(request);
-
-        Question question = new Question(
-                lesson,
-                request.text(),
-                request.type(),
-                request.points(),
-                request.correctText()
-        );
-        if (request.options() != null) {
-            for (OptionRequest option : request.options()) {
-                question.addOption(option.text(), option.correct());
-            }
-        }
-
-        Question saved = questions.save(question);
-        return QuestionResponse.from(saved);
+        Question question = newQuestion(test, request);
+        test.addQuestion(question);
+        test.touch();
+        return QuestionResponse.from(questions.save(question));
     }
 
+    /** Операція 5. Зміна типу дозволена, лише якщо наявні відповіді йому підходять. */
     @Transactional
-    public QuestionResponse updateQuestion(Long lessonId, Long questionId, UpdateQuestionRequest request) {
-        Question question = questions.findByIdAndLessonId(questionId, lessonId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Питання не знайдено"));
+    public QuestionResponse patchQuestion(Long lessonId, Long testId, Long questionId,
+                                          UpdateQuestionRequest request) {
+        Question question = findQuestion(lessonId, testId, questionId);
 
-        if (request.text() != null) {
-            if (request.text().isBlank()) {
+        if (request.textQuestion() != null) {
+            if (request.textQuestion().isBlank()) {
                 throw badRequest("Текст питання не може бути порожнім");
             }
-            question.setText(request.text());
+            question.setTextQuestion(request.textQuestion());
         }
-
-        if (request.points() != null) {
-            question.setPoints(request.points());
+        if (request.type() != null) {
+            QuestionRules.validate(request.type(), correctFlags(question));
+            question.setQuestionType(request.type());
         }
-
-        if (request.correctText() != null) {
-            if (question.getType() != QuestionType.TEXT) {
-                throw badRequest("correctText можна задати лише для питання TEXT");
-            }
-            if (request.correctText().isBlank()) {
-                throw badRequest("correctText не може бути порожнім");
-            }
-            question.setCorrectText(request.correctText());
-        }
-
+        question.getTest().touch();
         return QuestionResponse.from(question);
     }
 
-    private void validate(CreateQuestionRequest request) {
-        List<OptionRequest> options = request.options() == null ? List.of() : request.options();
+    /** Операція 4. question_answer прибирає Hibernate, answers видаляємо самі. */
+    @Transactional
+    public void deleteQuestion(Long lessonId, Long testId, Long questionId) {
+        Question question = findQuestion(lessonId, testId, questionId);
+        TestEntity test = question.getTest();
 
-        int correctCount = 0;
-        for (OptionRequest option : options) {
-            if (option.correct()) {
-                correctCount++;
-            }
-        }
-
-        if (request.type() == QuestionType.TEXT) {
-            if (request.correctText() == null || request.correctText().isBlank()) {
-                throw badRequest("Питання TEXT потребує correctText");
-            }
-            if (!options.isEmpty()) {
-                throw badRequest("Питання TEXT не має варіантів відповіді");
-            }
-            return;
-        }
-
-        if (options.size() < 2) {
-            throw badRequest("Потрібно щонайменше 2 варіанти відповіді");
-        }
-        if (request.correctText() != null) {
-            throw badRequest("correctText можна задати лише для питання TEXT");
-        }
-        if (request.type() == QuestionType.SINGLE && correctCount != 1) {
-            throw badRequest("Питання SINGLE має рівно 1 правильну відповідь");
-        }
-        if (request.type() == QuestionType.MULTIPLE && correctCount < 1) {
-            throw badRequest("Питання MULTIPLE має хоча б 1 правильну відповідь");
-        }
+        List<Answer> orphanAnswers = new ArrayList<>(question.getAnswers());
+        // Спершу відв'язуємо: інакше cascade PERSIST питання «воскресить» видалені відповіді
+        question.getAnswers().clear();        // рядки question_answer
+        answers.deleteAll(orphanAnswers);     // самі answers
+        test.getQuestions().remove(question); // orphanRemoval видалить питання
+        test.touch();
     }
 
-    private ResponseStatusException badRequest(String message) {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+    public static List<Boolean> correctFlags(Question question) {
+        return question.getAnswers().stream().map(Answer::isCorrect).toList();
     }
 }

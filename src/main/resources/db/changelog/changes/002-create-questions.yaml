@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-questions
+      author: vlasenko
+      changes:
+        - createTable:
+            tableName: questions
+            columns:
+              - column: { name: id, type: BIGINT, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: test_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_questions_test
+                    references: tests(id)
+                    deleteCascade: true
+              - column: { name: type, type: VARCHAR(20), constraints: { nullable: false } }
+              - column: { name: text_question, type: TEXT, constraints: { nullable: false } }
+        - createIndex:
+            tableName: questions
+            indexName: idx_questions_test_id
+            columns:
+              - column: { name: test_id }
+        - sql:
+            sql: ALTER TABLE questions ADD CONSTRAINT chk_questions_type CHECK (type IN ('SINGLE', 'MULTIPLE', 'TEXT'))

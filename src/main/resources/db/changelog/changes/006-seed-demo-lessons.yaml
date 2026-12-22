@@ -1,0 +1,16 @@
+# Вигадані демо-заняття, щоб було до чого прив'язувати тести.
+databaseChangeLog:
+  - changeSet:
+      id: 006-seed-demo-lessons
+      author: vlasenko
+      changes:
+        - insert:
+            tableName: lessons
+            columns:
+              - column: { name: topic, value: Основи маршрутизації }
+              - column: { name: max_mark, valueNumeric: 5 }
+        - insert:
+            tableName: lessons
+            columns:
+              - column: { name: topic, value: Протокол SSH }
+              - column: { name: max_mark, valueNumeric: 10 }

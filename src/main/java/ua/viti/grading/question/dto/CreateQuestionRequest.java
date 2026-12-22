@@ -3,17 +3,15 @@ package ua.viti.grading.question.dto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import ua.viti.grading.answer.dto.CreateAnswerRequest;
+import ua.viti.grading.question.QuestionType;
 
 import java.util.List;
 
-import ua.viti.grading.question.QuestionType;
-
+/** Питання разом з відповідями: для POST тесту й POST питання. */
 public record CreateQuestionRequest(
-        @NotBlank String text,
         @NotNull QuestionType type,
-        @NotNull @Positive Integer points,
-        String correctText,
-        @Valid List<OptionRequest> options
+        @NotBlank String textQuestion,
+        @NotNull @Valid List<CreateAnswerRequest> answers
 ) {
 }

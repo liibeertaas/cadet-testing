@@ -1,50 +1,38 @@
 package ua.viti.grading.lesson;
 
-
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
-
+/** Заглушка заняття: тема й максимальна оцінка, які бере тест за замовчуванням. */
 @Entity
 @Table(name = "lessons")
-
 public class Lesson {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
-    private String title;
+    private String topic;
 
-    @Column(name = "lesson_date", nullable = false)
-    private LocalDate lessonDate;
+    @Column(name = "max_mark", nullable = false)
+    private Integer maxMark;
 
     protected Lesson() {
     }
 
-    public Lesson(String title, LocalDate lessonDate) {
-        this.title = title;
-        this.lessonDate = lessonDate;
+    public Lesson(String topic, Integer maxMark) {
+        this.topic = topic;
+        this.maxMark = maxMark;
     }
 
     public Long getId() {
         return id;
-
     }
 
-    public String getTitle() {
-        return title;
+    public String getTopic() {
+        return topic;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public LocalDate getLessonDate() {
-        return lessonDate;
-    }
-
-    public void setLessonDate(LocalDate lessonDate) {
-        this.lessonDate = lessonDate;
+    public Integer getMaxMark() {
+        return maxMark;
     }
 }

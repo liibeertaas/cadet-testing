@@ -5,6 +5,8 @@ spring:
     url: jdbc:postgresql://localhost:5432/grading
     username: grading
     password: grading
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
   jpa:
     hibernate:
       ddl-auto: validate
