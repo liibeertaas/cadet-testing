@@ -47,4 +47,21 @@ class QuestionRepositoryTest {
         assertThat(questions.findByIdAndTestIdAndTestLessonId(question.getId(), test.getId(), 2L))
                 .isEmpty();
     }
+
+    @Test
+    void questionOfAnotherTestIsNotFound() {
+        TestEntity first = new TestEntity(1L, 42L, "Перший", 5);
+        Question question = new Question(first, QuestionType.TEXT, "Що таке SSH?");
+        question.addAnswer(new Answer("Secure Shell", true));
+        first.addQuestion(question);
+        TestEntity second = new TestEntity(1L, 42L, "Другий", 5);
+        tests.saveAndFlush(first);
+        tests.saveAndFlush(second);
+        entityManager.clear();
+
+        assertThat(questions.findByIdAndTestIdAndTestLessonId(question.getId(), first.getId(), 1L))
+                .isPresent();
+        assertThat(questions.findByIdAndTestIdAndTestLessonId(question.getId(), second.getId(), 1L))
+                .isEmpty();
+    }
 }
